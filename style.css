@@ -1,0 +1,53 @@
+
+/* AI GOLD MASTER V9.0 */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0b1220;
+  color: #e5edf8;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #111d30;
+  padding: 18px;
+  border-bottom: 1px solid #293b55;
+}
+
+h1 {
+  color: #f5c451;
+  font-size: 22px;
+}
+
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.card {
+  background: #142238;
+  border: 1px solid #293b55;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.value {
+  font-size: 19px;
+  font-weight: bold;
+}
+
+@media(max-width:420px) {
+  main { padding: 9px; }
+  .card { padding: 11px; }
+  .value { font-size: 16px; }
+}
