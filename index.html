@@ -2,6 +2,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="stylesheet" href="./style.css">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#101827">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
@@ -26,6 +29,17 @@ footer{text-align:center;padding:20px;color:#8092aa;font-size:12px}
 @media(max-width:420px){main{padding:9px}.card{padding:11px}.value{font-size:16px}}
 </style>
 </head>
+  
+<script src="./app.js"></script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script>
+
 <body>
 <header>
 <h1>AI GOLD MASTER V9.0</h1>
