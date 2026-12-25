@@ -1,123 +1,189 @@
-
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="stylesheet" href="./style.css">
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#101827">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>AI GOLD MASTER V9.0</title>
+<link rel="manifest" href="./manifest.json">
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:#e5edf8;font-family:Arial,sans-serif}
-header{padding:18px;background:#111d30;border-bottom:1px solid #263750}
+body{
+ margin:0;background:#0b1220;color:#e5edf8;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:18px;background:#111d30;
+ border-bottom:1px solid #293b55
+}
 h1{font-size:22px;color:#f5c451;margin:0}
 .sub{color:#93a4bb;font-size:12px;margin-top:7px}
-main{padding:14px;max-width:1000px;margin:auto}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.card{background:#142238;border:1px solid #293b55;border-radius:12px;padding:14px;min-width:0}
+main{padding:14px;max-width:1100px;margin:auto}
+.grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px
+}
+.card{
+ background:#142238;border:1px solid #293b55;
+ border-radius:12px;padding:14px;min-width:0
+}
 h3{font-size:13px;color:#9eb3cd;margin:0 0 12px}
-.value{font-size:19px;font-weight:bold;color:#fff}
+.value{font-size:19px;font-weight:bold;color:#fff;overflow-wrap:anywhere}
 .small{font-size:12px;color:#9eb3cd;margin-top:8px}
-select,button{background:#20334d;color:white;border:1px solid #3c5575;padding:10px;border-radius:7px;width:100%;margin-top:8px}
+select,input,button{
+ background:#20334d;color:white;border:1px solid #3c5575;
+ padding:11px;border-radius:7px;width:100%;margin-top:8px
+}
 button{background:#b78b2d;color:#101827;font-weight:bold}
-.signal{text-align:center;padding:22px}
+.signal{text-align:center;padding:18px}
 .signal strong{font-size:25px;color:#f5c451}
+.status{font-size:12px;margin-top:8px;color:#f5c451}
+.good{color:#52d69a}
+.bad{color:#ff7777}
 footer{text-align:center;padding:20px;color:#8092aa;font-size:12px}
-@media(max-width:420px){main{padding:9px}.card{padding:11px}.value{font-size:16px}}
+@media(max-width:420px){
+ main{padding:9px}
+ .card{padding:11px}
+ .value{font-size:16px}
+}
 </style>
 </head>
-  
-<script src="./app.js"></script>
-
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
-}
-</script>
 
 <body>
 <header>
 <h1>AI GOLD MASTER V9.0</h1>
-<div class="sub">FULL AI TRADING DASHBOARD | ALL MARKETS</div>
+<div class="sub">FULL TRADING DASHBOARD | ALL MARKETS</div>
 </header>
+
 <main>
 <div class="grid">
+
 <div class="card">
 <h3>MARKET SELECT</h3>
 <select id="market">
-<option>XAUUSD</option>
-<option>BTCUSD</option>
-<option>ETHUSD</option>
-<option>USOIL</option>
-<option>EURUSD</option>
-<option>GBPUSD</option>
-<option>USDJPY</option>
+<option value="XAU/USD">XAUUSD - GOLD</option>
+<option value="BTC/USD">BTCUSD - BITCOIN</option>
+<option value="ETH/USD">ETHUSD - ETHEREUM</option>
+<option value="WTI/USD">USOIL - CRUDE OIL</option>
+<option value="EUR/USD">EURUSD</option>
+<option value="GBP/USD">GBPUSD</option>
+<option value="USD/JPY">USDJPY</option>
 </select>
 </div>
+
 <div class="card">
 <h3>TRADING MODE</h3>
 <div class="value">CONSERVATIVE</div>
 <div class="small">Risk: 2% | Manual Trading</div>
 </div>
+
+<div class="card">
+<h3>API CONNECTION</h3>
+<input id="apiKey" type="password"
+placeholder="Enter Twelve Data API Key">
+<button id="saveKey">SAVE API KEY</button>
+<div id="apiStatus" class="status">API NOT CONNECTED</div>
+</div>
+
 <div class="card">
 <h3>CURRENT PRICE</h3>
-<div class="value" id="price">Waiting for API</div>
-<div class="small">Live market data connection pending</div>
+<div class="value" id="price">--</div>
+<div class="small" id="priceTime">Waiting for live data</div>
 </div>
+
 <div class="card">
 <h3>MARKET TREND</h3>
-<div class="value" id="trend">ANALYZING</div>
-<div class="small">Live analysis pending</div>
+<div class="value" id="trend">WAITING</div>
+<div class="small">Technical confirmation pending</div>
 </div>
+
 <div class="card">
 <h3>AI PREDICTION</h3>
 <div class="signal">
 <strong id="signal">NO TRADE</strong>
-<div class="small">Waiting for market confirmation</div>
+<div class="small" id="signalReason">
+Waiting for technical confirmation
 </div>
 </div>
+</div>
+
 <div class="card">
 <h3>RISK MANAGEMENT</h3>
 <div class="value">2%</div>
 <div class="small">Maximum planned account risk</div>
 </div>
+
 <div class="card">
 <h3>ENTRY PRICE</h3>
-<div class="value">--</div>
-<div class="small">Waiting for confirmed setup</div>
+<div class="value" id="entry">--</div>
+<div class="small">Confirmed setup required</div>
 </div>
+
 <div class="card">
 <h3>STOP LOSS</h3>
-<div class="value">--</div>
+<div class="value" id="sl">--</div>
 <div class="small">Risk protection</div>
 </div>
+
 <div class="card">
 <h3>TAKE PROFIT</h3>
-<div class="value">TP1 -- | TP2 -- | TP3 --</div>
+<div class="value" id="tp">TP1 -- | TP2 -- | TP3 --</div>
 </div>
+
 <div class="card">
 <h3>TECHNICAL ANALYSIS</h3>
-<div class="small">EMA | RSI | MACD | ADX | ATR</div>
-<div class="small">Pending data connection</div>
+<div class="small">EMA 20 / 50 / 200</div>
+<div class="small">RSI 14 | MACD | ADX | ATR</div>
+<div class="small" id="technicalStatus">
+Indicator calculation pending
 </div>
+</div>
+
 <div class="card">
 <h3>SUPPORT & RESISTANCE</h3>
 <div class="small">Support: --</div>
 <div class="small">Resistance: --</div>
 <div class="small">Daily Pivot: --</div>
 </div>
+
+<div class="card">
+<h3>SMC + ICT ANALYSIS</h3>
+<div class="small">BOS / CHoCH: Pending</div>
+<div class="small">Liquidity Sweep: Pending</div>
+<div class="small">Order Block / FVG: Pending</div>
+</div>
+
 <div class="card">
 <h3>NEWS ANALYSIS</h3>
-<div class="small">Economic Calendar: Pending</div>
-<div class="small">USD Impact: Pending</div>
+<div class="small">Economic Calendar: Not connected</div>
+<div class="small">USD Impact: Not verified</div>
 </div>
+
+<div class="card">
+<h3>DATA STATUS</h3>
+<div class="small" id="dataStatus">Waiting for connection</div>
+<div class="small">Refresh interval: 60 seconds</div>
+</div>
+
 </div>
 </main>
-<footer>AI GOLD MASTER V9.0 | Trading decision support only</footer>
+
+<footer>
+AI GOLD MASTER V9.0 |
+Trading decision support only
+</footer>
+
+<script src="./app.js" defer></script>
+
+<script>
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js")
+   .catch(err=>console.log("Service Worker:",err));
+ });
+}
+</script>
 </body>
 </html>
