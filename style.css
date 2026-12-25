@@ -1,7 +1,12 @@
+ 
+/* AI GOLD MASTER V9.0 - PROFESSIONAL STYLE */
 
-/* AI GOLD MASTER V9.0 */
 * {
   box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
@@ -12,20 +17,27 @@ body {
 }
 
 header {
-  background: #111d30;
   padding: 18px;
+  background: #111d30;
   border-bottom: 1px solid #293b55;
 }
 
 h1 {
-  color: #f5c451;
   font-size: 22px;
+  color: #f5c451;
+  margin: 0;
+}
+
+.sub {
+  color: #93a4bb;
+  font-size: 12px;
+  margin-top: 7px;
 }
 
 main {
-  max-width: 1000px;
-  margin: auto;
   padding: 14px;
+  max-width: 1100px;
+  margin: auto;
 }
 
 .grid {
@@ -39,15 +51,104 @@ main {
   border: 1px solid #293b55;
   border-radius: 12px;
   padding: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+h3 {
+  font-size: 13px;
+  color: #9eb3cd;
+  margin: 0 0 12px;
 }
 
 .value {
   font-size: 19px;
   font-weight: bold;
+  color: #fff;
 }
 
-@media(max-width:420px) {
-  main { padding: 9px; }
-  .card { padding: 11px; }
-  .value { font-size: 16px; }
+.small {
+  font-size: 12px;
+  color: #9eb3cd;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+select,
+input,
+button {
+  background: #20334d;
+  color: white;
+  border: 1px solid #3c5575;
+  padding: 11px;
+  border-radius: 7px;
+  width: 100%;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+button {
+  background: #b78b2d;
+  color: #101827;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active {
+  opacity: .8;
+}
+
+.signal {
+  text-align: center;
+  padding: 18px;
+}
+
+.signal strong {
+  font-size: 25px;
+  color: #f5c451;
+}
+
+.status {
+  font-size: 12px;
+  margin-top: 8px;
+  color: #f5c451;
+}
+
+.good {
+  color: #52d69a;
+}
+
+.bad {
+  color: #ff7777;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #8092aa;
+  font-size: 12px;
+}
+
+@media (max-width: 420px) {
+  main {
+    padding: 9px;
+  }
+
+  .card {
+    padding: 11px;
+  }
+
+  .value {
+    font-size: 16px;
+  }
+
+  h1 {
+    font-size: 19px;
+  }
+}
+
+@media (min-width: 800px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
