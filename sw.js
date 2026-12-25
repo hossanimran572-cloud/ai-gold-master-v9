@@ -1,7 +1,9 @@
+ 
+/* AI GOLD MASTER V9.0 SERVICE WORKER */
 
-const CACHE_NAME = "ai-gold-master-v9";
+const CACHE_NAME = "ai-gold-master-v9-cache-2";
 
-const FILES = [
+const APP_FILES = [
   "./",
   "./index.html",
   "./style.css",
@@ -12,7 +14,7 @@ const FILES = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(FILES))
+      .then(cache => cache.addAll(APP_FILES))
   );
 
   self.skipWaiting();
@@ -33,11 +35,33 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
+  const request = event.request;
+  const url = new URL(request.url);
+
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).catch(() =>
+        caches.match("./index.html")
+      )
+    );
+    return;
+  }
 
   event.respondWith(
-    fetch(event.request).catch(() =>
-      caches.match(event.request)
-    )
+    fetch(request).then(response => {
+      if (response.ok) {
+        const copy = response.clone();
+
+        caches.open(CACHE_NAME).then(cache => {
+          cache.put(request, copy);
+        });
+      }
+
+      return response;
+    }).catch(() => caches.match(request))
   );
 });
