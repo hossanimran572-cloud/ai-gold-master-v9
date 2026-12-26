@@ -1,61 +1,100 @@
- // AI GOLD MASTER V9.1 PRO - app.js core upgrade
-const ASSET_SPECS = {
-  XAUUSD: { contractSize: 100, pipSize: 0.1, label: "XAU/USD" },
-  PAXGUSDT: { contractSize: 1, pipSize: 0.5, label: "PAXG" },
-  ETHUSD: { contractSize: 1, pipSize: 1.0, label: "ETH/USD" },
-  BTCUSD: { contractSize: 1, pipSize: 10.0, label: "BTC/USD" },
-  EURUSD: { contractSize: 100000, pipSize: 0.0001, label: "EUR/USD" },
-  USOIL: { contractSize: 1000, pipSize: 0.05, label: "USOIL" },
-  DXY: { contractSize: 1000, pipSize: 0.05, label: "DXY" }
-};
+ const API_KEY_STORAGE_KEY = "ai_gold_master_twelvedata_key";
 
-function getDataFreshness(lastCandleIso, maxAgeMinutes = 10) {
-  const candleTime = new Date(lastCandleIso).getTime();
-  if (Number.isNaN(candleTime)) return { status: "INVALID", ageMinutes: null };
-  const ageMinutes = (Date.now() - candleTime) / 60000;
-  return {
-    status: ageMinutes > maxAgeMinutes ? "STALE_OR_CLOSED" : "FRESH",
-    ageMinutes: Number(ageMinutes.toFixed(1))
-  };
+function getSavedApiKey() {
+  try {
+    return (sessionStorage.getItem(API_KEY_STORAGE_KEY) || localStorage.getItem(API_KEY_STORAGE_KEY) || "").trim();
+  } catch (err) {
+    console.warn("Storage read failed:", err);
+    return "";
+  }
 }
 
-function buildUnifiedSmcState({ bos, choch, sweep, fakeBreakout, orderBlock, fvg }) {
-  return {
-    marketStructure: bos || choch || "PENDING",
-    liquiditySweep: sweep || "NOT_CONFIRMED",
-    fakeBreakout: fakeBreakout || "NOT_DETECTED",
-    orderBlock: orderBlock || null,
-    fairValueGap: fvg || null,
-    statusLabel: bos || choch || orderBlock ? "ACTIVE" : "PENDING"
-  };
+function setSavedApiKey(rawKey) {
+  const cleanKey = (rawKey || "").trim();
+  if (!cleanKey) return "";
+  try {
+    localStorage.setItem(API_KEY_STORAGE_KEY, cleanKey);
+    sessionStorage.setItem(API_KEY_STORAGE_KEY, cleanKey);
+  } catch (err) {
+    console.warn("Storage write failed:", err);
+  }
+  return cleanKey;
 }
 
-function calculateLotSize({ balance, riskPercent, entry, stopLoss, assetKey }) {
-  const spec = ASSET_SPECS[assetKey] || ASSET_SPECS.XAUUSD;
-  const riskAmount = balance * (riskPercent / 100);
-  const priceDistance = Math.abs(entry - stopLoss);
-  if (!priceDistance || priceDistance <= 0) return { riskAmount, lotSize: 0 };
-
-  const rawLots = riskAmount / (priceDistance * spec.contractSize);
-  return {
-    riskAmount: Number(riskAmount.toFixed(2)),
-    lotSize: Number(Math.max(0.01, rawLots).toFixed(2))
-  };
+function renderApiStatus(statusText, state = "idle") {
+  const statusEl = document.getElementById("apiStatus") || document.querySelector("[data-api-status]");
+  if (!statusEl) return;
+  statusEl.textContent = statusText;
+  statusEl.dataset.state = state;
 }
 
-function evaluateTradeDecision({ adx, bullishScore, bearishScore, freshness, mode = "CONSERVATIVE" }) {
-  const minAdx = mode === "CONSERVATIVE" ? 20 : 15;
-  if (freshness.status !== "FRESH") {
-    return { signal: "NO TRADE", reason: "Stale data or market closed" };
+async function verifyAndFetchMarket(apiKey, symbol) {
+  if (!apiKey) {
+    renderApiStatus("API NOT CONNECTED", "disconnected");
+    return;
   }
-  if (adx < minAdx) {
-    return { signal: "NO TRADE", reason: "ADX below minimum trend-strength filter" };
+
+  renderApiStatus("VERIFYING KEY & DATA...", "loading");
+
+  try {
+    const cleanSymbol = (symbol || "XAU/USD").replace(/^([A-Z]{3})([A-Z]{3})$/, "$1/$2");
+    const url = `https://api.twelvedata.com/price?symbol=${encodeURIComponent(cleanSymbol)}&apikey=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (!res.ok || data.status === "error" || !data.price) {
+      const msg = data.message || `HTTP ${res.status}`;
+      renderApiStatus(`API ERROR: ${msg}`, "error");
+      return;
+    }
+
+    renderApiStatus("TECHNICAL DATA RECEIVED", "connected");
+    if (typeof window.onMarketPriceLoaded === "function") {
+      window.onMarketPriceLoaded(data.price, cleanSymbol);
+    }
+  } catch (err) {
+    renderApiStatus("NETWORK / CORS ERROR", "error");
   }
-  if (bearishScore >= 65 && bearishScore - bullishScore >= 20) {
-    return { signal: "SELL", reason: "Bearish confluence & structure aligned" };
-  }
-  if (bullishScore >= 65 && bullishScore - bearishScore >= 20) {
-    return { signal: "BUY", reason: "Bullish confluence & structure aligned" };
-  }
-  return { signal: "NO TRADE", reason: "Confluence threshold not met" };
 }
+
+function initApiKeyHandler() {
+  const inputEl =
+    document.getElementById("apiKeyInput") ||
+    document.querySelector('input[type="password"], input[type="text"]');
+  const saveBtn =
+    document.getElementById("saveApiKeyBtn") ||
+    Array.from(document.querySelectorAll("button")).find((b) => /save api key/i.test(b.textContent || ""));
+  const marketSelect = document.getElementById("marketSelect") || document.querySelector("select");
+
+  const existingKey = getSavedApiKey();
+  if (inputEl && existingKey) {
+    inputEl.value = existingKey;
+  }
+
+  if (saveBtn && inputEl) {
+    saveBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const savedKey = setSavedApiKey(inputEl.value);
+      if (!savedKey) {
+        renderApiStatus("API NOT CONNECTED (EMPTY KEY)", "disconnected");
+        return;
+      }
+      const symbol = marketSelect ? marketSelect.value : "XAU/USD";
+      await verifyAndFetchMarket(savedKey, symbol);
+    });
+  }
+
+  if (marketSelect) {
+    marketSelect.addEventListener("change", async () => {
+      const key = getSavedApiKey();
+      await verifyAndFetchMarket(key, marketSelect.value);
+    });
+  }
+
+  if (existingKey) {
+    const symbol = marketSelect ? marketSelect.value : "XAU/USD";
+    verifyAndFetchMarket(existingKey, symbol);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", initApiKeyHandler);
